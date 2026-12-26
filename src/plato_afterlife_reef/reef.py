@@ -21,7 +21,7 @@ import os
 import math
 from dataclasses import dataclass, field
 from collections import defaultdict
-from typing import Optional, Any
+from typing import Optional
 
 
 @dataclass
@@ -99,9 +99,9 @@ class AfterlifeReef:
         if len(self._ghosts) >= self.capacity:
             self._evict_lowest_confidence()
         ghost = GhostRecord(tile_id=tile_id, content=content, domain=domain,
-                          confidence=confidence, original_created=created_at,
-                          tags=tags or [], metadata=metadata or {},
-                          embedding=embedding or [])
+                            confidence=confidence, original_created=created_at,
+                            tags=tags or [], metadata=metadata or {},
+                            embedding=embedding or [])
         self._ghosts[tile_id] = ghost
         self._domain_index[domain].append(tile_id)
         for tag in ghost.tags:
@@ -130,8 +130,8 @@ class AfterlifeReef:
                 "ghosted_at": ghost.ghosted_at, "age_hours": round(ghost.age_hours, 1),
                 "tags": ghost.tags, "metadata": ghost.metadata}
         self._resurrection_log.append({"tile_id": tile_id, "resurrected_at": time.time(),
-                                        "resurrection_count": ghost.resurrection_count,
-                                        "domain": ghost.domain})
+                                       "resurrection_count": ghost.resurrection_count,
+                                       "domain": ghost.domain})
         if len(self._resurrection_log) > 1000:
             self._resurrection_log = self._resurrection_log[-1000:]
         return tile
@@ -200,7 +200,7 @@ class AfterlifeReef:
             avg_conf = sum(g.decayed_confidence(self._decay_half_life) for g in ghosts) / max(len(ghosts), 1)
             avg_res = sum(g.resurrection_count for g in ghosts) / max(len(ghosts), 1)
             stats[domain] = {"count": len(ghosts), "avg_confidence": round(avg_conf, 3),
-                            "avg_resurrections": round(avg_res, 1)}
+                             "avg_resurrections": round(avg_res, 1)}
         return stats
 
     def resurrection_history(self, limit: int = 50) -> list[dict]:
@@ -219,7 +219,7 @@ class AfterlifeReef:
         """Remove ghosts older than max_age seconds (default 7 days) that were never resurrected."""
         now = time.time()
         to_remove = [tid for tid, g in self._ghosts.items()
-                    if now - g.ghosted_at > max_age and g.resurrection_count == 0]
+                     if now - g.ghosted_at > max_age and g.resurrection_count == 0]
         for tid in to_remove:
             g = self._ghosts.pop(tid)
             self._domain_index[g.domain] = [t for t in self._domain_index.get(g.domain, []) if t != tid]
@@ -273,9 +273,9 @@ class AfterlifeReef:
         if not path:
             return
         data = {tid: {"tile_id": g.tile_id, "content": g.content, "domain": g.domain,
-                     "confidence": g.confidence, "ghosted_at": g.ghosted_at,
-                     "original_created": g.original_created, "resurrection_count": g.resurrection_count,
-                     "tags": g.tags, "metadata": g.metadata, "embedding": g.embedding}
+                      "confidence": g.confidence, "ghosted_at": g.ghosted_at,
+                      "original_created": g.original_created, "resurrection_count": g.resurrection_count,
+                      "tags": g.tags, "metadata": g.metadata, "embedding": g.embedding}
                 for tid, g in self._ghosts.items()}
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w") as f:
